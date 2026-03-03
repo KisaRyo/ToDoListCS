@@ -1,0 +1,117 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="ToDoList.MainPage"
+             Title="Mobile Development"
+             BackgroundColor="#121212">
+
+    <Grid>
+        <Grid RowDefinitions="Auto, *" Padding="20" RowSpacing="20">
+            <VerticalStackLayout Grid.Row="0" Spacing="15" MaximumWidthRequest="700" HorizontalOptions="Center" WidthRequest="10000">
+                
+                <Grid ColumnDefinitions="*, Auto" Margin="0,0,0,10" VerticalOptions="Center">
+                    <Label Grid.Column="0" Text="My Tasks" FontSize="28" FontAttributes="Bold" TextColor="White" VerticalOptions="Center"/>
+                    <Button Grid.Column="1" Text="📄 Action Logs" BackgroundColor="#555555" TextColor="White" Clicked="OpenLogsModal" CornerRadius="8" HeightRequest="40"/>
+                </Grid>
+
+                <Entry x:Name="titleEntry" Placeholder="What needs to be done?" PlaceholderColor="#888888" TextColor="White" BackgroundColor="#1E1E1E" MaxLength="50" ReturnType="Next" Completed="TitleEntry_Completed" />  
+                <Entry x:Name="detailsEntry" Placeholder="Add details here..." PlaceholderColor="#888888" TextColor="White" BackgroundColor="#1E1E1E" MaxLength="240" ReturnType="Done" Completed="AddToDoItem" HeightRequest="60" />
+                <Button x:Name="addBtn" Text="Add Task" TextColor="White" BackgroundColor="#2196F3" Clicked="AddToDoItem" CornerRadius="8" Margin="0, 5, 0, 5"/> 
+            </VerticalStackLayout>    
+
+            <ListView x:Name="todoLV" Grid.Row="1" HasUnevenRows="True" SeparatorVisibility="None" BackgroundColor="Transparent" ItemTapped="todoLV_ItemTapped" MaximumWidthRequest="700" HorizontalOptions="Center">
+                <ListView.ItemTemplate>
+                    <DataTemplate>
+                        <ViewCell>
+                            <Frame BackgroundColor="#1E1E1E" BorderColor="#333333" CornerRadius="10" Margin="0, 5, 0, 5" Padding="15">
+                                <Grid ColumnSpacing="10" ColumnDefinitions="Auto, *, Auto, Auto">
+                                    <CheckBox Grid.Column="0" IsChecked="{Binding isCompleted, Mode=TwoWay}" Color="#2196F3" VerticalOptions="Center" CheckedChanged="SaveTaskState"/>
+
+                                    <Grid Grid.Column="1" VerticalOptions="Center" RowSpacing="2">
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="Auto"/>
+                                            <RowDefinition Height="Auto"/>
+                                        </Grid.RowDefinitions>
+                                        
+                                        <Label Grid.Row="0" LineBreakMode="TailTruncation" FontSize="18" TextColor="White" FontAttributes="Bold" Text="{Binding title}" VerticalOptions="Center">
+                                            <Label.Triggers>
+                                                <DataTrigger TargetType="Label" Binding="{Binding isCompleted}" Value="True">
+                                                    <Setter Property="TextDecorations" Value="Strikethrough" />
+                                                    <Setter Property="TextColor" Value="#666666" />
+                                                </DataTrigger>
+                                            </Label.Triggers>
+                                        </Label>
+                                               
+                                        <Label Grid.Row="1" LineBreakMode="TailTruncation" FontSize="14" TextColor="#AAAAAA" Text="{Binding detail}" VerticalOptions="Center">
+                                            <Label.Triggers>
+                                                <DataTrigger TargetType="Label" Binding="{Binding isCompleted}" Value="True">
+                                                    <Setter Property="TextColor" Value="#444444" />
+                                                </DataTrigger>
+                                                <DataTrigger TargetType="Label" Binding="{Binding detail.Length}" Value="0">
+                                                    <Setter Property="IsVisible" Value="False" />
+                                                </DataTrigger>
+                                            </Label.Triggers>
+                                        </Label>
+                                    </Grid>
+                                           
+                                    <Button Grid.Column="2" Text="Edit" BackgroundColor="#FF9800" TextColor="White" CornerRadius="8" ClassId="{Binding id}" Clicked="OpenEditModal" VerticalOptions="Center"/>
+                                    <Button Grid.Column="3" Text="Delete" BackgroundColor="#F44336" TextColor="White" CornerRadius="8" ClassId="{Binding id}" Clicked="DeleteToDoItem" VerticalOptions="Center"/>
+                                </Grid>
+                            </Frame>
+                        </ViewCell>
+                    </DataTemplate>
+                </ListView.ItemTemplate>
+            </ListView>
+        </Grid>
+
+        <Grid x:Name="editModal" BackgroundColor="#CC000000" IsVisible="False" Padding="20">
+            <Frame BackgroundColor="#1E1E1E" BorderColor="#555555" CornerRadius="15" VerticalOptions="Center" HorizontalOptions="Center" MaximumWidthRequest="500" Padding="25">
+                <VerticalStackLayout Spacing="15">
+                    <Label Text="Edit Task" FontSize="22" FontAttributes="Bold" TextColor="White" HorizontalOptions="Center" />
+                    <Entry x:Name="editTitleEntry" TextColor="White" BackgroundColor="#121212" PlaceholderColor="#888888" Placeholder="Task Title"/>
+                    <Entry x:Name="editDetailsEntry" TextColor="White" BackgroundColor="#121212" PlaceholderColor="#888888" Placeholder="Task Details" HeightRequest="60"/>
+                    <Grid ColumnDefinitions="*, *" ColumnSpacing="15" Margin="0,10,0,0">
+                        <Button Grid.Column="0" Text="Save" BackgroundColor="#4CAF50" TextColor="White" Clicked="SaveEditModal" CornerRadius="8"/>
+                        <Button Grid.Column="1" Text="Cancel" BackgroundColor="#555555" TextColor="White" Clicked="CloseEditModal" CornerRadius="8"/>
+                    </Grid>
+                </VerticalStackLayout>
+            </Frame>
+        </Grid>
+
+        <Grid x:Name="deleteModal" BackgroundColor="#CC000000" IsVisible="False" Padding="20">
+            <Frame BackgroundColor="#1E1E1E" BorderColor="#555555" CornerRadius="15" VerticalOptions="Center" HorizontalOptions="Center" MaximumWidthRequest="400" Padding="25">
+                <VerticalStackLayout Spacing="20">
+                    <Label Text="Confirm Delete" FontSize="22" FontAttributes="Bold" TextColor="White" HorizontalOptions="Center" />
+                    <Label Text="Are you sure you want to permanently delete this task?" FontSize="16" TextColor="#CCCCCC" HorizontalOptions="Center" HorizontalTextAlignment="Center" />
+                    <Grid ColumnDefinitions="*, *" ColumnSpacing="15" Margin="0,10,0,0">
+                        <Button Grid.Column="0" Text="Delete" BackgroundColor="#F44336" TextColor="White" Clicked="ConfirmDelete" CornerRadius="8"/>
+                        <Button Grid.Column="1" Text="Cancel" BackgroundColor="#555555" TextColor="White" Clicked="CancelDelete" CornerRadius="8"/>
+                    </Grid>
+                </VerticalStackLayout>
+            </Frame>
+        </Grid>
+
+        <Grid x:Name="logsModal" BackgroundColor="#CC000000" IsVisible="False" Padding="20">
+            <Frame BackgroundColor="#1E1E1E" BorderColor="#555555" CornerRadius="15" VerticalOptions="Center" HorizontalOptions="Center" MaximumWidthRequest="500" MaximumHeightRequest="500" Padding="25">
+                <Grid RowDefinitions="Auto, *, Auto" RowSpacing="15">
+                    <Label Grid.Row="0" Text="Action Logs" FontSize="22" FontAttributes="Bold" TextColor="White" HorizontalOptions="Center" />
+                    
+                    <ListView x:Name="logsLV" Grid.Row="1" BackgroundColor="Transparent" SeparatorColor="#333333" HasUnevenRows="True">
+                        <ListView.ItemTemplate>
+                            <DataTemplate>
+                                <ViewCell>
+                                    <Grid ColumnDefinitions="*, Auto" Padding="0,10" ColumnSpacing="10">
+                                        <Label Grid.Column="0" Text="{Binding DisplayText}" TextColor="#AAAAAA" FontSize="14" VerticalOptions="Center"/>
+                                        <Button Grid.Column="1" Text="Undo" BackgroundColor="#FF9800" TextColor="White" CornerRadius="5" Padding="10,0" HeightRequest="35" Clicked="UndoFromLog" BindingContext="{Binding .}" IsVisible="{Binding CanUndo}"/>
+                                    </Grid>
+                                </ViewCell>
+                            </DataTemplate>
+                        </ListView.ItemTemplate>
+                    </ListView>
+
+                    <Button Grid.Row="2" Text="Close Logs" BackgroundColor="#555555" TextColor="White" Clicked="CloseLogsModal" CornerRadius="8"/>
+                </Grid>
+            </Frame>
+        </Grid>
+    </Grid>
+</ContentPage>
