@@ -173,6 +173,8 @@ public partial class MainPage : ContentPage
 
     private void TitleEntry_Completed(object sender, EventArgs e) => detailsEntry.Focus();
     
+    private void EditTitleEntry_Completed(object sender, EventArgs e) => editDetailsEntry.Focus();
+    
     private void OpenEditModal(object sender, EventArgs e)
     {
         var button = sender as Button;
